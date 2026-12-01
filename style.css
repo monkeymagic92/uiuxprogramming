@@ -583,7 +583,11 @@ input[type="email"]:disabled {
 }
 
 input.has-error,
-select.has-error {
+select.has-error,
+/* 14주차: 위 .booking-step select / input[type="date"] 규칙이 더 구체적이라
+   예약 흐름 칸에는 붉은 테두리·배경이 안 들어가고 있었다. 같은 구체성으로 한 번 더 적는다 */
+.booking-step select.has-error,
+.booking-step input.has-error {
   border-color: var(--danger);
   background-color: var(--danger-bg);
 }
