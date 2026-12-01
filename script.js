@@ -318,10 +318,49 @@ function handleNext1Click() {
   showBookingStep(2);
 }
 
+// 14주차: 오늘 날짜를 "2026-12-01" 형식으로. 날짜 입력칸의 min과 지난 날짜 비교에 쓴다
+function getToday() {
+  const now = new Date();
+  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")
+    + "-" + String(now.getDate()).padStart(2, "0");
+}
+
+// 14주차: 시작 시각이 지금보다 이르거나 같으면 지난 시간이다
+function isPastStart(date, time) {
+  return new Date(date + "T" + time) <= new Date();
+}
+
+// 달력에서 오늘 이전 날짜는 고를 수 없게 한다
+bookingDate.min = getToday();
+
 // click: 날짜와 시작 시간이 둘 다 있어야 확인 단계로 간다
+// 14주차: 지난 날짜·시간도 여기서 막는다. 전에는 2026-11-20 같은 지난 날짜도 확정까지 됐고,
+// 내 예약에서 취소하려 하면 그제야 "취소 기한이 지나…" 안내가 나왔다 (README 14주차)
 function handleNext2Click() {
+  // 페이지를 열어 둔 채 날짜가 바뀔 수 있어서 단계를 넘길 때마다 오늘로 다시 맞춘다
+  bookingDate.min = getToday();
+
   const missingDate = bookingDate.value === "";
   const missingTime = bookingTime.value === "";
+  const pastDate = !missingDate && bookingDate.value < getToday();
+  const pastTime = !missingDate && !missingTime && !pastDate && isPastStart(bookingDate.value, bookingTime.value);
+
+  if (pastDate || pastTime) {
+    timeError.textContent = pastDate
+      ? "지난 날짜는 예약할 수 없습니다. 오늘(" + getToday() + ")이나 그 뒤 날짜를 골라 주세요."
+      : "오늘 " + bookingTime.value + "은 이미 지났습니다. 더 늦은 시작 시간이나 다른 날짜를 골라 주세요.";
+    bookingDate.classList.toggle("has-error", pastDate);
+    bookingTime.classList.toggle("has-error", pastTime);
+    bookingDate.setAttribute("aria-invalid", String(pastDate));
+    bookingTime.setAttribute("aria-invalid", String(pastTime));
+
+    if (pastDate) {
+      bookingDate.focus();
+    } else {
+      bookingTime.focus();
+    }
+    return;
+  }
 
   if (missingDate || missingTime) {
     timeError.textContent = missingDate
@@ -390,6 +429,13 @@ const bookingDoneText = document.querySelector("#bookingDoneText");
 const overlapError = document.querySelector("#overlapError");
 
 function handleCompleteClick() {
+  // 14주차: 확인 화면에 머무는 사이 시작 시간이 지났으면 확정하지 않고 2단계로 돌려 안내한다
+  if (isPastStart(bookingDate.value, bookingTime.value)) {
+    showBookingStep(2);
+    handleNext2Click();
+    return;
+  }
+
   // 이미 확정한 예약과 시간이 겹치면 확정하지 않고 날짜·시간 수정으로 안내한다
   const overlap = findOverlappingBooking();
 
@@ -551,6 +597,8 @@ function restoreDraft() {
   if (step >= 1 && (userNameInput.value.trim() === "" || !agreeCheck.checked)) step = 0;
   if (step >= 2 && bookingArea.value === "") step = 1;
   if (step === 3 && (bookingDate.value === "" || bookingTime.value === "")) step = 2;
+  // 14주차: 보관해 둔 시간이 그새 지났으면 확인 화면 대신 날짜·시간 단계에서 다시 고르게 한다
+  if (step === 3 && isPastStart(bookingDate.value, bookingTime.value)) step = 2;
 
   if (step === 0) {
     userNameInput.focus();
@@ -778,8 +826,12 @@ let pendingCancel = null;
 // click 예약 취소: 기한이 지났으면 모달 없이 바로 안내하고, 아니면 어떤 예약인지 보여 주고 한 번 더 묻는다
 function askCancelBooking(booking, item, button) {
   if (isPastCancelDeadline(booking)) {
+    // 14주차: 이용 시간이 이미 지난 예약에 "시간에 맞춰 방문해 주세요"는 따를 수 없는 안내라 나눴다
+    const ended = isPastStart(booking.date, booking.time);
     showListMessage(booking.date + " " + booking.time + " " + booking.area + " " + booking.seat
-      + " 예약은 취소 기한(이용 1시간 전)이 지나 취소할 수 없습니다. 예약 시간에 맞춰 방문해 주세요.", "is-error");
+      + (ended
+        ? " 예약은 이용 시간이 이미 지나 취소할 수 없습니다."
+        : " 예약은 취소 기한(이용 1시간 전)이 지나 취소할 수 없습니다. 예약 시간에 맞춰 방문해 주세요."), "is-error");
     return;
   }
 
