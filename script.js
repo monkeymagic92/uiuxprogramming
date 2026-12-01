@@ -952,8 +952,11 @@ function showListMessage(text, type) {
 
 // click: 완료 화면에서 내 예약으로 이동해 방금 넣은 예약에 포커스를 둔다
 // 주소도 #myBookings로 바꿔서 메뉴의 현재 위치가 따라오게 한다
+// 14주차: 완료 뒤 내 예약에서 "취소됨"을 눌러 두면 방금 넣은 예약이 가려져 있었고,
+// 포커스할 카드가 없어 오류(null.focus)로 멈췄다. 확정할 때처럼 전체로 돌린 뒤 포커스한다
 document.querySelector("#viewMyBookings").addEventListener("click", function () {
   location.hash = "#myBookings";
+  setBookingFilter("all");
   myBookingList.querySelector(".detail-button").focus();
 });
 
