@@ -259,6 +259,7 @@
 
       <div class="booking-step" data-step="2" hidden>
         <h3>날짜·시간 선택</h3>
+        <p id="hoursHelp" class="booking-help">운영 시간은 09:00~23:00입니다. 마지막 시작 시간은 19:00이고, 최대 4시간까지 이용할 수 있습니다.</p>
 
         <label for="bookingDate">이용 날짜</label>
         <input id="bookingDate" type="date" aria-describedby="timeError">
@@ -275,12 +276,13 @@
         </select>
 
         <label for="bookingHours">이용 시간</label>
-        <select id="bookingHours">
+        <select id="bookingHours" aria-describedby="endTimeText">
           <option value="1">1시간</option>
           <option value="2">2시간</option>
           <option value="3">3시간</option>
           <option value="4">4시간</option>
         </select>
+        <p id="endTimeText" class="booking-end" aria-live="polite">시작 시간을 고르면 끝나는 시각이 여기에 나옵니다.</p>
 
         <p id="timeError" class="booking-error" role="alert"></p>
 

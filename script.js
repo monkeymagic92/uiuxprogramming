@@ -420,8 +420,30 @@ const summaryTime = document.querySelector("#summaryTime");
 function fillSummary() {
   summaryName.textContent = userNameInput.value.trim() + "님";
   summaryPlace.textContent = bookingArea.value + " · " + bookingSeat.value;
-  summaryTime.textContent = bookingDate.value + " " + bookingTime.value + "부터 " + bookingHours.value + "시간";
+  summaryTime.textContent = bookingDate.value + " " + bookingTime.value + "부터 " + bookingHours.value + "시간"
+    + "(" + getEndTime(bookingTime.value, bookingHours.value) + "까지)";
 }
+
+// 기말: 운영 시간(09:00~23:00)을 화면에 적지 않아서 19:00에 4시간을 고르면 몇 시에 끝나는지,
+// 그게 운영 시간 안인지 사용자가 계산해야 했다. 시작 시간·이용 시간을 바꿀 때마다 끝나는 시각을 보여 준다
+const endTimeText = document.querySelector("#endTimeText");
+
+// "19:00", "4" → "23:00"
+function getEndTime(time, hours) {
+  return formatHour(toHour(time) + Number(hours));
+}
+
+function updateEndTime() {
+  if (bookingTime.value === "") {
+    endTimeText.textContent = "시작 시간을 고르면 끝나는 시각이 여기에 나옵니다.";
+    return;
+  }
+  endTimeText.innerHTML = bookingTime.value + "에 시작해서 <strong>"
+    + getEndTime(bookingTime.value, bookingHours.value) + "</strong>에 끝납니다.";
+}
+
+bookingTime.addEventListener("change", updateEndTime);
+bookingHours.addEventListener("change", updateEndTime);
 
 // click: 예약을 확정하면 완료 화면에 고른 내용을 한 문장으로 보여 준다
 const bookingDoneText = document.querySelector("#bookingDoneText");
@@ -471,6 +493,7 @@ function handleRestartClick() {
   bookingDate.value = "";
   bookingTime.value = "";
   bookingHours.value = "1";
+  updateEndTime();
 
   areaError.textContent = "";
   timeError.textContent = "";
@@ -590,6 +613,7 @@ function restoreDraft() {
   // 날짜 형식이 아니면 입력칸이 알아서 빈 값으로 만든다
   bookingDate.value = String(draft.date || "");
   handleSeatChange();
+  updateEndTime();
 
   // 그 단계에 들어갈 조건이 안 맞으면 조건이 맞는 앞 단계로 돌린다
   let step = draft.step;
