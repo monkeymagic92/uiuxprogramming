@@ -34,6 +34,10 @@ body {
   font-family: "Noto Sans KR", Arial, sans-serif;
   line-height: 1.6;
   background-color: var(--page);
+  /* 기말: 390px에서 "시간만/큼만", "합니/다"처럼 한글 단어 중간에서 줄이 바뀌던 것을 띄어쓰기 기준으로 바꾼다.
+     띄어쓰기 없는 긴 글자(메일 주소 등)는 넘치지 않게 그 안에서 끊는다 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 a {
