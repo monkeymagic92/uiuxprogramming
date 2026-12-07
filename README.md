@@ -412,6 +412,10 @@ JavaScript도 탭·카드 버튼마다 이벤트를 따로 붙이고 있었다. 
 ![폰 예약 완료](docs/final/phone-3-done.png)
 ![폰 취소 확인 창](docs/final/phone-4-cancel.png)
 
+위 폰 화면은 줄바꿈 수정(`word-break`)을 push한 직후라 폰이 옛 style.css를 캐시에서 쓰고 있었다(2단계 안내의 "마지/막"). Pages 캐시가 풀린 뒤 다시 열어 폰에서도 단어 단위로 줄이 바뀌는 걸 확인했다.
+
+[폰 줄바꿈 전 "나/갑니다"](docs/final/phone-5-wordbreak-before.png) → [후 "나갑니다"](docs/final/phone-6-wordbreak-after.png)
+
 ### 남은 문제와 확인하지 못한 것
 
 - 날짜 칸에서 일(日) 다음 Tab이 한 번 더 걸린다. Chrome의 달력 열기 버튼이다. 브라우저 기본 동작이라 손대지 않았다.
